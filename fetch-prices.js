@@ -12,7 +12,7 @@ const API_BASE = 'https://api.warframe.market/v2';
 const ASSET_BASE = 'https://warframe.market/static/assets/';
 const LANGUAGE = 'zh-hans';
 const PLATFORM = 'pc';
-const USER_AGENT = 'WFTools';
+const USER_AGENT = 'WFTools/1.0.0';
 
 // Warframe Market 官方限制 3 次/秒；默认按 2.9 次/秒限速（约 345ms 间隔），
 // 遇到 429 会自动增大间隔并退避重试
