@@ -3,13 +3,17 @@ name: Update WM reference prices
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 3 * * *'
+    - cron: '0 */4 * * *'
   push:
     branches: [main]
     paths:
       - 'fetch-prices.js'
       - 'package.json'
       - '.github/workflows/update-data.yml'
+
+concurrency:
+  group: update-wm-reference-prices
+  cancel-in-progress: true
 
 jobs:
   update:
@@ -24,8 +28,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Fetch all Warframe Market items and prices (2 req/s)
-        run: node fetch-prices.js --resume --max-age-hours 12
+      - name: Fetch all Warframe Market items and prices (2.9 req/s)
+        run: node fetch-prices.js --resume --max-age-hours 3 --rate 2.9 --workers 2
 
       - name: Commit and push updated JSON
         run: |

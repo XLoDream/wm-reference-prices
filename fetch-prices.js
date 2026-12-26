@@ -14,17 +14,30 @@ const LANGUAGE = 'zh-hans';
 const PLATFORM = 'pc';
 const USER_AGENT = 'XuanLuoWFTools-WMReference/1.0.0 (+https://github.com/XLoDream/wm-reference-prices)';
 
-// Warframe Market 官方限制 3 次/秒，这里按 2 次/秒执行（520ms 最小间隔留出余量）
-const MIN_REQUEST_INTERVAL = 520;
+// Warframe Market 官方限制 3 次/秒；默认按 2.9 次/秒限速（约 345ms 间隔），
+// 遇到 429 会自动增大间隔并退避重试
+const API_MAX_RATE = 3;
+const DEFAULT_RATE = 2.9;
+const DEFAULT_WORKERS = 2;
 
 const ROOT_DIR = __dirname;
 const ITEMS_FILE = 'items.json';
 const PRICES_FILE = 'prices.json';
 
+let minInterval = Math.ceil(1000 / DEFAULT_RATE);
 let nextRequestAt = 0;
 
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// 全局请求槽：无论多少个并发 worker，所有请求都按 minInterval 串行占位，整体不超限速
+async function acquireSlot() {
+  const now = Date.now();
+  const slotAt = Math.max(now, nextRequestAt);
+  nextRequestAt = slotAt + minInterval;
+  const wait = slotAt - now;
+  if (wait > 0) await delay(wait);
 }
 
 function parseArgs(argv) {
@@ -33,6 +46,8 @@ function parseArgs(argv) {
     maxAgeHours: 12,
     limit: 0,
     outputDir: ROOT_DIR,
+    rate: DEFAULT_RATE,
+    workers: DEFAULT_WORKERS,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -40,14 +55,20 @@ function parseArgs(argv) {
     else if (arg === '--max-age-hours') args.maxAgeHours = Number(argv[++i]) || 0;
     else if (arg === '--limit') args.limit = Math.max(0, Number(argv[++i]) || 0);
     else if (arg === '--output') args.outputDir = path.resolve(argv[++i] || ROOT_DIR);
-    else if (arg === '--help' || arg === '-h') {
+    else if (arg === '--rate') {
+      args.rate = Math.min(API_MAX_RATE, Math.max(0.5, Number(argv[++i]) || DEFAULT_RATE));
+    } else if (arg === '--workers') {
+      args.workers = Math.max(1, Math.min(4, Math.floor(Number(argv[++i]) || DEFAULT_WORKERS)));
+    } else if (arg === '--help' || arg === '-h') {
       console.log(`用法：node fetch-prices.js [选项]
 
 选项：
   --resume               复用最近抓取过的价格，仅补齐缺失/过期条目
   --max-age-hours <小时> 配合 --resume 使用，默认 12 小时
   --limit <数量>         仅抓取前 N 个物品的价格（用于测试）
-  --output <目录>        输出目录，默认当前脚本所在目录`);
+  --output <目录>        输出目录，默认当前脚本所在目录
+  --rate <次/秒>         全局请求速率，默认 ${DEFAULT_RATE}，上限 ${API_MAX_RATE}（Warframe Market 官方限制）
+  --workers <数量>       并发 worker 数，默认 ${DEFAULT_WORKERS}（仍受全局速率限制）`);
       process.exit(0);
     }
   }
@@ -58,9 +79,7 @@ async function request(pathname, retries = 4) {
   let attempt = 0;
   // eslint-disable-next-line no-constant-condition
   while (true) {
-    const wait = Math.max(0, nextRequestAt - Date.now());
-    if (wait > 0) await delay(wait);
-    nextRequestAt = Date.now() + MIN_REQUEST_INTERVAL;
+    await acquireSlot();
 
     try {
       const response = await fetch(API_BASE + pathname, {
@@ -85,7 +104,10 @@ async function request(pathname, retries = 4) {
         const waitMs = Number.isFinite(retryAfter) && retryAfter > 0
           ? retryAfter * 1000
           : 5000;
+        // 429 时自动放慢全局速率，避免持续撞限流
+        minInterval = Math.min(1200, minInterval + 80);
         nextRequestAt = Math.max(nextRequestAt, Date.now() + waitMs);
+        console.error(`  [限流] 降低速率为约 ${(1000 / minInterval).toFixed(2)} 次/秒，等待 ${waitMs}ms`);
         throw new Error('HTTP 429 限流');
       }
 
@@ -214,6 +236,7 @@ function formatDuration(ms) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+  minInterval = Math.ceil(1000 / args.rate);
   const outputDir = args.outputDir;
   fs.mkdirSync(outputDir, { recursive: true });
   const itemsPath = path.join(outputDir, ITEMS_FILE);
@@ -242,32 +265,40 @@ async function main() {
 
   const targets = args.limit > 0 ? items.slice(0, args.limit) : items;
   const pending = targets.filter((item) => !prices.items[item.slug]);
-  console.log(`[2/2] 获取全物品价格：共 ${targets.length} 个，待抓取 ${pending.length} 个（限速 2 次/秒，预计约 ${formatDuration(pending.length * MIN_REQUEST_INTERVAL)}）`);
+  console.log(`[2/2] 获取全物品价格：共 ${targets.length} 个，待抓取 ${pending.length} 个（限速 ${args.rate} 次/秒，并发 ${args.workers}，预计约 ${formatDuration((pending.length / args.rate) * 1000)}）`);
 
   let fetched = 0;
   let failed = 0;
+  let done = 0;
+  let cursor = 0;
   const startedAt = Date.now();
   const SAVE_EVERY = 20;
 
-  for (const item of pending) {
-    try {
-      prices.items[item.slug] = await fetchPriceForItem(item);
-      fetched += 1;
-    } catch (err) {
-      failed += 1;
-      console.error(`  [失败] ${item.slug}: ${err.message}`);
+  const worker = async () => {
+    while (true) {
+      const index = cursor;
+      cursor += 1;
+      if (index >= pending.length) break;
+      const item = pending[index];
+      try {
+        prices.items[item.slug] = await fetchPriceForItem(item);
+        fetched += 1;
+      } catch (err) {
+        failed += 1;
+        console.error(`  [失败] ${item.slug}: ${err.message}`);
+      }
+      done += 1;
+      if (done % SAVE_EVERY === 0) {
+        prices.fetchedAt = Date.now();
+        writeJson(pricesPath, prices);
+        const elapsed = Date.now() - startedAt;
+        const avg = elapsed / done;
+        const remain = avg * (pending.length - done);
+        console.log(`  进度 ${done}/${pending.length}，成功 ${fetched}，失败 ${failed}，预计剩余 ${formatDuration(remain)}`);
+      }
     }
-
-    const done = fetched + failed;
-    if (done % SAVE_EVERY === 0) {
-      prices.fetchedAt = Date.now();
-      writeJson(pricesPath, prices);
-      const elapsed = Date.now() - startedAt;
-      const avg = elapsed / done;
-      const remain = avg * (pending.length - done);
-      console.log(`  进度 ${done}/${pending.length}，成功 ${fetched}，失败 ${failed}，预计剩余 ${formatDuration(remain)}`);
-    }
-  }
+  };
+  await Promise.all(Array.from({ length: Math.min(args.workers, pending.length || 1) }, () => worker()));
 
   if (args.limit === 0) {
     const validSlugs = new Set(items.map((item) => item.slug));
