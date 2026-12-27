@@ -23,6 +23,7 @@ const DEFAULT_WORKERS = 2;
 const ROOT_DIR = __dirname;
 const ITEMS_FILE = 'items.json';
 const PRICES_FILE = 'prices.json';
+const ARCHIVE_DIR = 'archive';
 
 let minInterval = Math.ceil(1000 / DEFAULT_RATE);
 let nextRequestAt = 0;
@@ -227,6 +228,27 @@ function writeJson(filePath, data) {
   fs.renameSync(tmpPath, filePath);
 }
 
+function formatStamp(ms) {
+  const d = new Date(ms);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}-${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}`;
+}
+
+// 完整抓取前先把上一轮的 prices.json 另存到 archive，避免被本轮结果覆盖
+function archivePreviousPrices(pricesPath) {
+  const existing = readJson(pricesPath);
+  if (!existing || !existing.items || typeof existing.items !== 'object') return;
+  const archiveDir = path.join(path.dirname(pricesPath), ARCHIVE_DIR);
+  fs.mkdirSync(archiveDir, { recursive: true });
+  const stamp = formatStamp(Number(existing.fetchedAt) || fs.statSync(pricesPath).mtimeMs);
+  let target = path.join(archiveDir, `prices-${stamp}.json`);
+  for (let i = 1; fs.existsSync(target); i += 1) {
+    target = path.join(archiveDir, `prices-${stamp}-${i}.json`);
+  }
+  fs.copyFileSync(pricesPath, target);
+  console.log(`  已归档上一轮价格到 ${target}`);
+}
+
 function formatDuration(ms) {
   const sec = Math.max(0, Math.round(ms / 1000));
   const min = Math.floor(sec / 60);
@@ -298,6 +320,8 @@ async function main() {
       }
     }
   };
+  // 完整抓取前先保存上一轮的 prices.json，测试模式（--limit）不归档
+  if (args.limit === 0) archivePreviousPrices(pricesPath);
   await Promise.all(Array.from({ length: Math.min(args.workers, pending.length || 1) }, () => worker()));
 
   if (args.limit === 0) {
