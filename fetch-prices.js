@@ -222,9 +222,10 @@ function readJson(filePath) {
   }
 }
 
-function writeJson(filePath, data) {
+function writeJson(filePath, data, pretty = false) {
   const tmpPath = `${filePath}.tmp`;
-  fs.writeFileSync(tmpPath, `${JSON.stringify(data)}\n`, 'utf8');
+  const text = pretty ? JSON.stringify(data, null, 2) : JSON.stringify(data);
+  fs.writeFileSync(tmpPath, `${text}\n`, 'utf8');
   fs.renameSync(tmpPath, filePath);
 }
 
@@ -266,7 +267,7 @@ async function main() {
 
   console.log(`[1/2] 获取 Warframe Market 全物品列表...`);
   const items = await fetchItems();
-  writeJson(itemsPath, { fetchedAt: Date.now(), items });
+  writeJson(itemsPath, { fetchedAt: Date.now(), items }, true);
   const rankedCount = items.filter((item) => Number(item.maxRank) > 0).length;
   console.log(`  已保存 ${items.length} 个可交易物品（其中 ${rankedCount} 个有等级，需查询完整订单）到 ${itemsPath}`);
 
