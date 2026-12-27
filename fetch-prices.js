@@ -24,6 +24,8 @@ const ROOT_DIR = __dirname;
 const ITEMS_FILE = 'items.json';
 const PRICES_FILE = 'prices.json';
 const ARCHIVE_DIR = 'archive';
+// 这些 tag 的物品只保留在 items.json 中，不抓取、不保存价格
+const SKIP_PRICE_TAGS = new Set(['skin', 'relic']);
 
 let minInterval = Math.ceil(1000 / DEFAULT_RATE);
 let nextRequestAt = 0;
@@ -271,6 +273,11 @@ async function main() {
   const rankedCount = items.filter((item) => Number(item.maxRank) > 0).length;
   console.log(`  已保存 ${items.length} 个可交易物品（其中 ${rankedCount} 个有等级，需查询完整订单）到 ${itemsPath}`);
 
+  const isSkippedPrice = (item) => (item.tags || []).some((tag) => SKIP_PRICE_TAGS.has(tag));
+  const priceItems = items.filter((item) => !isSkippedPrice(item));
+  const skippedSlugs = new Set(items.filter(isSkippedPrice).map((item) => item.slug));
+  console.log(`  跳过 ${skippedSlugs.size} 个含 ${[...SKIP_PRICE_TAGS].join('/')} 标签的物品，不抓取价格`);
+
   let prices = { fetchedAt: 0, items: {} };
   if (args.resume) {
     const existing = readJson(pricesPath);
@@ -278,6 +285,7 @@ async function main() {
       const maxAgeMs = Math.max(0, args.maxAgeHours) * 60 * 60 * 1000;
       const now = Date.now();
       for (const [slug, entry] of Object.entries(existing.items)) {
+        if (skippedSlugs.has(slug)) continue;
         if (entry && now - (Number(entry.updatedAt) || 0) <= maxAgeMs) {
           prices.items[slug] = entry;
         }
@@ -286,7 +294,7 @@ async function main() {
     }
   }
 
-  const targets = args.limit > 0 ? items.slice(0, args.limit) : items;
+  const targets = args.limit > 0 ? priceItems.slice(0, args.limit) : priceItems;
   const pending = targets.filter((item) => !prices.items[item.slug]);
   console.log(`[2/2] 获取全物品价格：共 ${targets.length} 个，待抓取 ${pending.length} 个（限速 ${args.rate} 次/秒，并发 ${args.workers}，预计约 ${formatDuration((pending.length / args.rate) * 1000)}）`);
 
@@ -326,7 +334,7 @@ async function main() {
   await Promise.all(Array.from({ length: Math.min(args.workers, pending.length || 1) }, () => worker()));
 
   if (args.limit === 0) {
-    const validSlugs = new Set(items.map((item) => item.slug));
+    const validSlugs = new Set(priceItems.map((item) => item.slug));
     for (const slug of Object.keys(prices.items)) {
       if (!validSlugs.has(slug)) delete prices.items[slug];
     }
