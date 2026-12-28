@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T02:22:48.031Z",
+  "updatedAt": "2026-12-28T02:45:45.900Z",
   "source": "https://warframe-nexus-zjm.onrender.com/api/weapon-stores",
   "data": {
     "tenet": {
@@ -48,10 +48,24 @@
       "batch": "A",
       "offers": [
         {
-          "en": "Coda Catabolyst",
+          "en": "Dual Coda Torxica",
+          "element": "Radiation",
+          "bonus": 39.3,
+          "zh": "终幕·孢蚀双枪",
+          "elementZh": "辐射"
+        },
+        {
+          "en": "Coda Sporothrix",
+          "element": "Radiation",
+          "bonus": 25.1,
+          "zh": "终幕·孢丝感染枪",
+          "elementZh": "辐射"
+        },
+        {
+          "en": "Coda Motovore",
           "element": "Heat",
-          "bonus": 26.7,
-          "zh": "终幕·异化者",
+          "bonus": 25.5,
+          "zh": "终幕·噬轮",
           "elementZh": "火焰"
         },
         {
@@ -62,20 +76,6 @@
           "elementZh": "辐射"
         },
         {
-          "en": "Coda Mire",
-          "element": "Heat",
-          "bonus": 25.1,
-          "zh": "终幕·米尔",
-          "elementZh": "火焰"
-        },
-        {
-          "en": "Coda Motovore",
-          "element": "Heat",
-          "bonus": 25.5,
-          "zh": "终幕·噬轮",
-          "elementZh": "火焰"
-        },
-        {
           "en": "Coda Pox",
           "element": "Impact",
           "bonus": 25.2,
@@ -83,41 +83,41 @@
           "elementZh": "冲击"
         },
         {
-          "en": "Coda Sporothrix",
-          "element": "Radiation",
+          "en": "Coda Mire",
+          "element": "Heat",
           "bonus": 25.1,
-          "zh": "终幕·孢丝感染枪",
-          "elementZh": "辐射"
+          "zh": "终幕·米尔",
+          "elementZh": "火焰"
         },
         {
-          "en": "Dual Coda Torxica",
-          "element": "Radiation",
-          "bonus": 39.3,
-          "zh": "终幕·孢蚀双枪",
-          "elementZh": "辐射"
+          "en": "Coda Catabolyst",
+          "element": "Heat",
+          "bonus": 26.7,
+          "zh": "终幕·异化者",
+          "elementZh": "火焰"
         }
       ],
       "resetsAt": "2026-12-30T00:00:00.000Z",
-      "source": "wiki",
+      "source": "vendor-rotation",
       "expired": false
     }
   },
   "meta": {
-    "source": "mixed",
+    "source": "vendor-rotation",
     "sources": {
       "tenet": "vendor-rotation",
-      "coda": "wiki"
+      "coda": "vendor-rotation"
     },
     "expired": {
       "tenet": false,
       "coda": false
     },
     "stale": false,
-    "fetchedAt": "2026-12-26T02:05:30.004Z",
-    "fetchedAtMs": 1798250730004,
+    "fetchedAt": "2026-12-27T23:31:59.540Z",
+    "fetchedAtMs": 1798414319540,
     "cacheStatus": "hit",
     "error": null,
-    "nextCheckAt": "2026-12-26T02:35:30.004Z",
-    "nextCheckAtMs": 1798252530004
+    "nextCheckAt": "2026-12-29T00:01:00.000Z",
+    "nextCheckAtMs": 1798502460000
   }
 }
