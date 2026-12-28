@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const API_URL = 'https://warframe-nexus-zjm.onrender.com/api/weapon-stores';
-const USER_AGENT = 'WFTools/1.0.0';
+const USER_AGENT = 'VoidBazaar/1.0.0';
 const OUTPUT_FILE = 'weapon-stores.json';
 const FETCH_TIMEOUT = 60000;
 const MAX_RETRIES = 4;

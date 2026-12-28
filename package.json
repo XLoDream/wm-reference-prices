@@ -1,5 +1,5 @@
 {
-  "name": "wm-reference-prices",
+  "name": "void-bazaar",
   "version": "1.0.0",
   "private": true,
   "description": "抓取 Warframe Market 全物品与参考价格（2 次/秒限速）",
