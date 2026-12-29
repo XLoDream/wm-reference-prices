@@ -1,0 +1,43 @@
+name: Update Rivenwm orders
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'fetch-riven-orders.js'
+      - '.github/workflows/update-riven-orders.yml'
+
+concurrency:
+  group: update-riven-orders
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Fetch veiled riven orders as Rivenwm
+        run: node fetch-riven-orders.js
+
+      - name: Commit and push updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add riven-orders.json
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "chore: update riven orders $(date -u +%Y-%m-%d)"
+            git push
+          fi
