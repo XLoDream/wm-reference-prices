@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 抓取 Warframe Market 全物品列表与全物品参考价格
-// 速率限制：默认 2 次请求/秒（串行 + 最小间隔 500ms）
+// 速率限制：最多 2 次请求/秒（串行 + 最小间隔 520ms）
 // 输出格式与 XuanLuoWFTools 的本地缓存保持一致：
 //   items.json  -> { fetchedAt, items: [compactItem, ...] }
 //   prices.json -> { fetchedAt, items: { [slug]: { minSell, listings, [maxRank, rankPrices], updatedAt } } }
@@ -14,7 +14,7 @@ const LANGUAGE = 'zh-hans';
 const PLATFORM = 'pc';
 const USER_AGENT = 'VoidBazaar/1.0.0';
 
-// Warframe Market 官方限制 3 次/秒；默认按 2 次/秒限速（500ms 间隔），
+// Warframe Market 官方限制 3 次/秒；默认按 2.9 次/秒限速（约 345ms 间隔），
 // 遇到 429 会自动增大间隔并退避重试
 const API_MAX_RATE = 3;
 const DEFAULT_RATE = 2;
@@ -176,18 +176,22 @@ async function fetchItems() {
 
 function summarizeSellList(list) {
   const sell = (Array.isArray(list) ? list : [])
-    .filter((o) => o?.type === 'sell' && o.visible !== false && Number(o.platinum) > 0 && o.user?.status === 'ingame');
-  const prices = sell.map((o) => Number(o.platinum)).filter((n) => Number.isFinite(n) && n > 0);
-  return { minSell: prices.length ? Math.min(...prices) : 0, listings: sell.length };
+    .filter((o) => o?.type === 'sell' && o.visible !== false && Number(o.platinum) > 0);
+  const online = sell.filter((o) => o.user?.status !== 'offline');
+  const pool = online.length ? online : sell;
+  const prices = pool.map((o) => Number(o.platinum)).filter((n) => Number.isFinite(n) && n > 0);
+  return { minSell: prices.length ? Math.min(...prices) : 0, listings: pool.length };
 }
 
 function summarizeRankedOrders(orders, maxRank) {
   const sell = (Array.isArray(orders) ? orders : [])
-    .filter((o) => o?.type === 'sell' && o.visible !== false && Number(o.platinum) > 0 && o.user?.status === 'ingame');
+    .filter((o) => o?.type === 'sell' && o.visible !== false && Number(o.platinum) > 0);
   const summarizeRank = (rank) => {
     const list = sell.filter((o) => (Number(o.rank) || 0) === rank);
-    const prices = list.map((o) => Number(o.platinum)).filter((n) => Number.isFinite(n) && n > 0);
-    return { minSell: prices.length ? Math.min(...prices) : 0, listings: list.length };
+    const online = list.filter((o) => o.user?.status !== 'offline');
+    const pool = online.length ? online : list;
+    const prices = pool.map((o) => Number(o.platinum)).filter((n) => Number.isFinite(n) && n > 0);
+    return { minSell: prices.length ? Math.min(...prices) : 0, listings: pool.length };
   };
   const zero = summarizeRank(0);
   const max = summarizeRank(maxRank);
