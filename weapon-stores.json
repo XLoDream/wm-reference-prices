@@ -1,47 +1,47 @@
 {
-  "updatedAt": "2026-12-28T06:09:39.703Z",
+  "updatedAt": "2026-12-29T06:58:10.432Z",
   "source": "https://warframe-nexus-zjm.onrender.com/api/weapon-stores",
   "data": {
     "tenet": {
       "offers": [
         {
           "en": "Tenet Ferrox",
-          "element": "Heat",
-          "bonus": 31,
-          "zh": "信条·铁晶磁轨炮",
-          "elementZh": "火焰"
-        },
-        {
-          "en": "Tenet Grigori",
           "element": "Magnetic",
-          "bonus": 39.1,
-          "zh": "信条·格里高利",
+          "bonus": 36.4,
+          "zh": "信条·铁晶磁轨炮",
           "elementZh": "磁力"
         },
         {
-          "en": "Tenet Livia",
-          "element": "Electricity",
-          "bonus": 26,
-          "zh": "信条·莉薇娅",
-          "elementZh": "电击"
-        },
-        {
-          "en": "Tenet Exec",
+          "en": "Tenet Grigori",
           "element": "Radiation",
-          "bonus": 32.7,
-          "zh": "信条·枢密",
+          "bonus": 44.9,
+          "zh": "信条·格里高利",
           "elementZh": "辐射"
         },
         {
+          "en": "Tenet Livia",
+          "element": "Radiation",
+          "bonus": 36.4,
+          "zh": "信条·莉薇娅",
+          "elementZh": "辐射"
+        },
+        {
+          "en": "Tenet Exec",
+          "element": "Impact",
+          "bonus": 30.1,
+          "zh": "信条·枢密",
+          "elementZh": "冲击"
+        },
+        {
           "en": "Tenet Agendus",
-          "element": "Toxin",
-          "bonus": 25,
+          "element": "Impact",
+          "bonus": 28.6,
           "zh": "信条·集议",
-          "elementZh": "毒素"
+          "elementZh": "冲击"
         }
       ],
-      "resetsAt": "2026-12-29T00:00:00.000Z",
-      "source": "vendor-rotation",
+      "resetsAt": "2027-01-02T00:00:00.000Z",
+      "source": "wiki",
       "expired": false
     },
     "coda": {
@@ -103,9 +103,9 @@
     }
   },
   "meta": {
-    "source": "vendor-rotation",
+    "source": "mixed",
     "sources": {
-      "tenet": "vendor-rotation",
+      "tenet": "wiki",
       "coda": "vendor-rotation"
     },
     "expired": {
@@ -113,11 +113,11 @@
       "coda": false
     },
     "stale": false,
-    "fetchedAt": "2026-12-27T23:31:59.540Z",
-    "fetchedAtMs": 1798414319540,
+    "fetchedAt": "2026-12-29T06:35:30.017Z",
+    "fetchedAtMs": 1798526130017,
     "cacheStatus": "hit",
     "error": null,
-    "nextCheckAt": "2026-12-29T00:01:00.000Z",
-    "nextCheckAtMs": 1798502460000
+    "nextCheckAt": "2026-12-29T07:05:30.017Z",
+    "nextCheckAtMs": 1798527930017
   }
 }
