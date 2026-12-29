@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoidBazaar · Warframe Market 参考价格</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131926;
+    --panel-2: #182031;
+    --line: rgba(255, 255, 255, 0.08);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --text: #e8ecf3;
+    --muted: #98a2b6;
+    --dim: #667085;
+    --gold: #e6c27a;
+    --gold-bright: #f7d794;
+    --teal: #5ec8c8;
+    --up: #f87171;
+    --down: #4ade80;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    color: var(--text);
+    font: 14px/1.55 "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background:
+      radial-gradient(1100px 520px at 88% -12%, rgba(230, 194, 122, 0.09), transparent 60%),
+      radial-gradient(900px 480px at -8% 108%, rgba(94, 200, 200, 0.07), transparent 60%),
+      var(--bg);
+  }
+  button, input { font: inherit; color: inherit; }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 24px;
+    background: rgba(11, 14, 20, 0.82);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px; flex: none;
+    display: grid; place-items: center;
+    font-weight: 800; letter-spacing: 0.5px; color: #16120a;
+    background: linear-gradient(135deg, var(--gold-bright), #b98f4d);
+    box-shadow: 0 0 22px rgba(230, 194, 122, 0.22);
+  }
+  .brand h1 { margin: 0; font-size: 17px; letter-spacing: 0.3px; }
+  .brand p { margin: 0; font-size: 11.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .layout {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 18px 20px 28px;
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .panel {
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), transparent 120px), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.32);
+  }
+  /* 左侧搜索列表 */
+  .search-panel {
+    position: sticky;
+    top: 76px;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+    max-height: calc(100vh - 96px);
+  }
+  .search-box {
+    position: relative;
+    flex: none;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 11px 38px 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: rgba(0, 0, 0, 0.28);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .search-box input::placeholder { color: var(--dim); }
+  .search-box input:focus {
+    border-color: rgba(230, 194, 122, 0.55);
+    box-shadow: 0 0 0 3px rgba(230, 194, 122, 0.12);
+  }
+  .search-clear {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    width: 24px; height: 24px; border: 0; border-radius: 50%;
+    background: rgba(255,255,255,0.08); color: var(--muted);
+    cursor: pointer; display: none; line-height: 1;
+  }
+  .search-clear.show { display: block; }
+  .search-clear:hover { color: var(--text); background: rgba(255,255,255,0.14); }
+  .result-info {
+    flex: none;
+    padding: 10px 4px 8px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  .item-list {
+    flex: 1;
+    min-height: 120px;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.18) transparent;
+  }
+  .item-list::-webkit-scrollbar { width: 8px; }
+  .item-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 8px; }
+  .item-row {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 7px 9px; margin-bottom: 2px;
+    border: 1px solid transparent; border-radius: 10px;
+    background: transparent; cursor: pointer; text-align: left;
+  }
+  .item-row:hover { background: rgba(255,255,255,0.045); }
+  .item-row.active {
+    background: rgba(230, 194, 122, 0.1);
+    border-color: rgba(230, 194, 122, 0.32);
+  }
+  .item-row img {
+    width: 38px; height: 38px; flex: none; object-fit: contain;
+    border-radius: 8px; background: rgba(255,255,255,0.04);
+  }
+  .item-main { flex: 1; min-width: 0; }
+  .item-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-sub { font-size: 11.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-price { flex: none; text-align: right; font-variant-numeric: tabular-nums; }
+  .item-price strong { display: block; font-size: 13px; color: var(--gold); }
+  .item-price strong.none { color: var(--dim); font-weight: 500; }
+  .item-price span { font-size: 11px; color: var(--dim); }
+  .list-empty { padding: 28px 10px; text-align: center; color: var(--dim); }
+  .more-btn {
+    width: 100%; margin: 8px 0 2px; padding: 9px;
+    border: 1px dashed var(--line-strong); border-radius: 10px;
+    background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .more-btn:hover { color: var(--text); border-color: rgba(230,194,122,0.4); }
+
+  /* 右侧详情 */
+  .detail-panel { min-height: 420px; padding: 20px 22px 24px; }
+  .empty {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center;
+    padding: 56px 16px 40px;
+  }
+  .empty-icon {
+    width: 62px; height: 62px; border-radius: 16px;
+    display: grid; place-items: center;
+    font-size: 26px; color: var(--gold);
+    border: 1px solid rgba(230, 194, 122, 0.35);
+    background: rgba(230, 194, 122, 0.08);
+    margin-bottom: 18px;
+  }
+  .empty h2 { margin: 0 0 8px; font-size: 18px; font-weight: 600; }
+  .empty p { margin: 0; color: var(--muted); max-width: 520px; }
+  .stat-row {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px;
+  }
+  .stat {
+    min-width: 120px; padding: 12px 16px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: rgba(255,255,255,0.025);
+  }
+  .stat b { display: block; font-size: 18px; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 11.5px; color: var(--dim); }
+
+  .item-head { display: flex; gap: 16px; align-items: flex-start; }
+  .item-head img {
+    width: 76px; height: 76px; flex: none; object-fit: contain;
+    border-radius: 12px; border: 1px solid var(--line);
+    background: rgba(255,255,255,0.035); padding: 4px;
+  }
+  .item-head-main { min-width: 0; }
+  .item-head h2 { margin: 0; font-size: 21px; line-height: 1.3; }
+  .item-en { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .item-slug { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: var(--dim); margin-top: 2px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag {
+    padding: 2px 8px; font-size: 11px; border-radius: 999px;
+    color: #c4b28a; background: rgba(230, 194, 122, 0.09);
+    border: 1px solid rgba(230, 194, 122, 0.18);
+  }
+  .price-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px; margin-top: 18px;
+  }
+  .price-card {
+    padding: 13px 15px; border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.025);
+  }
+  .price-card.primary {
+    border-color: rgba(230, 194, 122, 0.3);
+    background: linear-gradient(160deg, rgba(230, 194, 122, 0.1), rgba(230, 194, 122, 0.02));
+  }
+  .price-card span { display: block; font-size: 11.5px; color: var(--dim); }
+  .price-card b { display: block; margin-top: 4px; font-size: 22px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .price-card.primary b { color: var(--gold-bright); }
+  .price-card small { display: block; margin-top: 3px; font-size: 11px; color: var(--muted); }
+  .delta-up { color: var(--up); }
+  .delta-down { color: var(--down); }
+  .rank-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px; margin-top: 12px;
+  }
+  .rank-card {
+    padding: 11px 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: rgba(255,255,255,0.02);
+  }
+  .rank-card span { font-size: 11.5px; color: var(--dim); }
+  .rank-card b { font-size: 16px; color: var(--text); margin-left: 8px; font-variant-numeric: tabular-nums; }
+  .rank-card em { font-style: normal; font-size: 11.5px; color: var(--muted); margin-left: 8px; }
+
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin: 24px 0 10px;
+    padding-top: 18px; border-top: 1px solid var(--line);
+  }
+  .section-head h3 { margin: 0; font-size: 15px; }
+  .section-note { font-size: 11.5px; color: var(--dim); text-align: right; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+  .legend i { display: inline-block; width: 18px; height: 2px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+  .legend .price-line { background: var(--gold); }
+  .legend .listings-line { background: repeating-linear-gradient(90deg, var(--teal) 0 5px, transparent 5px 9px); }
+  .chart-wrap { position: relative; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart-empty { padding: 34px 10px; text-align: center; color: var(--dim); border: 1px dashed var(--line); border-radius: 12px; }
+  .chart-tooltip {
+    position: absolute; z-index: 5; pointer-events: none;
+    min-width: 150px; padding: 8px 10px; border-radius: 9px;
+    background: rgba(16, 21, 32, 0.96);
+    border: 1px solid rgba(230, 194, 122, 0.3);
+    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
+    opacity: 0; transform: translate(-50%, calc(-100% - 10px));
+    transition: opacity 0.12s;
+    font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .chart-tooltip.show { opacity: 1; }
+  .chart-tooltip .tip-time { color: var(--muted); margin-bottom: 4px; font-size: 11.5px; }
+  .chart-tooltip .tip-row { display: flex; justify-content: space-between; gap: 16px; }
+  .chart-tooltip .tip-row span { color: var(--dim); }
+  .chart-tooltip .tip-row b { color: var(--text); }
+
+  .history-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    font-size: 11.5px; color: var(--muted);
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255,255,255,0.025);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip b { color: var(--text); margin-left: 4px; }
+  .table-wrap {
+    margin-top: 14px; max-height: 280px; overflow: auto;
+    border: 1px solid var(--line); border-radius: 12px;
+    scrollbar-width: thin;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 14px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th {
+    position: sticky; top: 0; background: #161d2b; color: var(--muted);
+    font-weight: 600; font-size: 11.5px; z-index: 1;
+  }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr.current td { background: rgba(230, 194, 122, 0.05); }
+  tbody tr:hover td { background: rgba(255,255,255,0.03); }
+  .price-cell { color: var(--gold); }
+  .muted-cell { color: var(--dim); }
+
+  .error-box {
+    margin: 40px auto; max-width: 640px; padding: 22px 24px;
+    border: 1px solid rgba(248, 113, 113, 0.35); border-radius: var(--radius);
+    background: rgba(248, 113, 113, 0.07);
+  }
+  .error-box h2 { margin: 0 0 8px; font-size: 17px; color: #fca5a5; }
+  .error-box p { margin: 6px 0; color: var(--muted); }
+  .error-box code {
+    display: inline-block; padding: 2px 7px; border-radius: 6px;
+    background: rgba(0,0,0,0.35); color: var(--gold); font-family: ui-monospace, Consolas, monospace;
+  }
+  .loading-box { padding: 60px 16px; text-align: center; color: var(--muted); }
+  .spinner {
+    width: 26px; height: 26px; margin: 0 auto 14px;
+    border-radius: 50%; border: 2px solid rgba(230,194,122,0.2);
+    border-top-color: var(--gold); animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .topbar { padding: 10px 14px; }
+    .brand p { display: none; }
+    .meta { font-size: 11px; }
+    .layout { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
+    .search-panel { position: static; max-height: none; }
+    .item-list { max-height: 300px; }
+    .detail-panel { padding: 16px; }
+    .item-head h2 { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">VB</div>
+    <div>
+      <h1>VoidBazaar</h1>
+      <p>Warframe Market 参考价格查询 · 历史价格走势</p>
+    </div>
+  </div>
+  <div class="meta" id="meta">正在加载数据…</div>
+</header>
+
+<main class="layout">
+  <section class="panel search-panel">
+    <div class="search-box">
+      <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
+             placeholder="搜索物品：中文名 / 英文名 / slug…">
+      <button class="search-clear" id="searchClear" title="清空" aria-label="清空搜索">×</button>
+    </div>
+    <div class="result-info" id="resultInfo">正在加载物品列表…</div>
+    <div class="item-list" id="itemList">
+      <div class="loading-box"><div class="spinner"></div>加载中…</div>
+    </div>
+  </section>
+
+  <section class="panel detail-panel" id="detailPanel">
+    <div class="loading-box" id="detailLoading"><div class="spinner"></div>正在加载 Warframe Market 数据…</div>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  const HISTORY_LIMIT = 30;
+  const LIST_PAGE_SIZE = 80;
+
+  const state = {
+    items: [],
+    sortedItems: [],
+    itemBySlug: new Map(),
+    prices: { fetchedAt: 0, items: {} },
+    snapshots: [],
+    archiveProgress: { done: 0, total: 0, truncated: false },
+    selectedSlug: null,
+    query: '',
+    filtered: [],
+    listLimit: LIST_PAGE_SIZE,
+    loaded: false,
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[ch]));
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function fmtTime(ms) {
+    if (!ms) return '—';
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function fmtShort(ms) {
+    const d = new Date(ms);
+    return { date: `${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, time: `${pad(d.getHours())}:${pad(d.getMinutes())}` };
+  }
+
+  async function loadJson(url) {
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`${url} HTTP ${res.status}`);
+    return res.json();
+  }
+
+  function getTimeline() {
+    const map = new Map();
+    for (const snap of state.snapshots) {
+      if (!snap || !snap.items) continue;
+      const t = Number(snap.fetchedAt) || 0;
+      if (!map.has(t)) map.set(t, snap);
+    }
+    return [...map.values()].sort((a, b) => a.fetchedAt - b.fetchedAt);
+  }
+
+  function buildHistory(slug) {
+    const points = [];
+    for (const snap of getTimeline()) {
+      const entry = snap.items[slug];
+      if (!entry) continue;
+      const maxRank = Math.max(0, Number(entry.maxRank) || 0);
+      const rankPrices = entry.rankPrices || null;
+      points.push({
+        fetchedAt: snap.fetchedAt,
+        minSell: Number(entry.minSell) || 0,
+        listings: Number(entry.listings) || 0,
+        updatedAt: Number(entry.updatedAt) || 0,
+        maxRank,
+        rankZero: rankPrices && rankPrices['0'] ? rankPrices['0'] : null,
+        rankMax: rankPrices && maxRank > 0 ? rankPrices[String(maxRank)] || null : null,
+        isCurrent: Boolean(snap.current),
+      });
+    }
+    return points;
+  }
+
+  /* ---------------- 数据加载 ---------------- */
+  async function init() {
+    try {
+      const [itemsData, pricesData] = await Promise.all([
+        loadJson('items.json'),
+        loadJson('prices.json'),
+      ]);
+      const items = Array.isArray(itemsData.items) ? itemsData.items : [];
+      for (const item of items) {
+        item._hay = `${item.name || ''} ${item.nameEn || ''} ${item.slug || ''} ${(item.tags || []).join(' ')}`.toLowerCase();
+        state.itemBySlug.set(item.slug, item);
+      }
+      state.items = items;
+      state.sortedItems = items.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'zh-CN'));
+      state.prices = pricesData && pricesData.items ? pricesData : { fetchedAt: 0, items: {} };
+      state.snapshots.push({ fetchedAt: Number(state.prices.fetchedAt) || 0, items: state.prices.items, current: true });
+      state.loaded = true;
+
+      updateMeta();
+      renderList();
+
+      const hashSlug = decodeURIComponent(location.hash.slice(1));
+      if (state.itemBySlug.has(hashSlug)) state.selectedSlug = hashSlug;
+      renderDetail();
+
+      loadArchives();
+    } catch (err) {
+      renderLoadError(err);
+    }
+  }
+
+  function updateMeta() {
+    const priced = Object.keys(state.prices.items || {}).length;
+    const parts = [
+      `数据更新：${fmtTime(state.prices.fetchedAt)}`,
+      `物品 ${state.items.length}`,
+      `价格 ${priced}`,
+    ];
+    if (state.loaded) {
+      const historyCount = getTimeline().length;
+      parts.push(`历史 ${historyCount} 份`);
+    }
+    $('#meta').textContent = parts.join(' · ');
+  }
+
+  function renderLoadError(err) {
+    console.error(err);
+    $('#meta').textContent = '数据加载失败';
+    $('#resultInfo').textContent = '加载失败';
+    const isFileProtocol = location.protocol === 'file:';
+    $('#itemList').innerHTML = '<div class="list-empty">无法读取数据，请通过 HTTP 服务访问页面</div>';
+    $('#detailPanel').innerHTML = `
+      <div class="error-box">
+        <h2>数据加载失败</h2>
+        <p>${esc(err && err.message ? err.message : err)}</p>
+        ${isFileProtocol ? `
+          <p>当前是通过 <code>file://</code> 直接打开页面，浏览器会拦截本地 JSON 读取。</p>
+          <p>请在项目根目录启动一个静态文件服务器，例如：</p>
+          <p><code>npx serve .</code> 或 <code>python -m http.server 8000</code></p>
+          <p>然后访问 <code>http://localhost:8000/</code>（或对应端口）。</p>
+        ` : `<p>请确认 items.json、prices.json 与 index.html 位于同一目录下。</p>`}
+      </div>`;
+  }
+
+  async function loadArchives() {
+    let manifest;
+    try {
+      manifest = await loadJson('archive/index.json');
+    } catch (err) {
+      console.warn('archive/index.json 读取失败，仅显示当前价格', err);
+      updateMeta();
+      return;
+    }
+    const allFiles = (Array.isArray(manifest.files) ? manifest.files : [])
+      .filter((f) => f && typeof f.file === 'string')
+      .sort((a, b) => (Number(a.fetchedAt) || 0) - (Number(b.fetchedAt) || 0));
+    const files = allFiles.slice(-HISTORY_LIMIT);
+    state.archiveProgress = { done: 0, total: files.length, truncated: allFiles.length > files.length };
+    const queue = files.slice();
+    const worker = async () => {
+      while (queue.length) {
+        const entry = queue.shift();
+        try {
+          const snap = await loadJson(`archive/${encodeURIComponent(entry.file)}`);
+          if (snap && snap.items && typeof snap.items === 'object') {
+            state.snapshots.push({
+              fetchedAt: Number(snap.fetchedAt) || Number(entry.fetchedAt) || 0,
+              items: snap.items,
+              archive: entry.file,
+            });
+          }
+        } catch (err) {
+          console.warn(`archive/${entry.file} 读取失败`, err);
+        }
+        state.archiveProgress.done += 1;
+        updateMeta();
+        if (state.selectedSlug) renderDetail();
+      }
+    };
+    await Promise.all([1, 2, 3].map(() => worker()));
+    updateMeta();
+    if (state.selectedSlug) renderDetail();
+  }
+
+  /* ---------------- 搜索列表 ---------------- */
+  function getFiltered(query) {
+    const q = query.trim().toLowerCase();
+    if (!q) return state.sortedItems;
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const scored = [];
+    for (const item of state.items) {
+      if (!tokens.every((t) => item._hay.includes(t))) continue;
+      const name = String(item.name || '').toLowerCase();
+      const nameEn = String(item.nameEn || '').toLowerCase();
+      const slug = String(item.slug || '').toLowerCase();
+      let score = 3;
+      if (name === q || nameEn === q || slug === q) score = 0;
+      else if (name.startsWith(q) || nameEn.startsWith(q)) score = 1;
+      else if (slug.startsWith(q)) score = 2;
+      scored.push({ item, score });
+    }
+    scored.sort((a, b) => a.score - b.score || String(a.item.name || '').localeCompare(String(b.item.name || ''), 'zh-CN'));
+    return scored.map((x) => x.item);
+  }
+
+  function renderList() {
+    const listEl = $('#itemList');
+    const infoEl = $('#resultInfo');
+    if (!state.loaded) return;
+    state.filtered = getFiltered(state.query);
+    const total = state.filtered.length;
+    infoEl.textContent = state.query.trim() ? `找到 ${total} 个匹配物品` : `共 ${total} 个物品，点击查看价格`;
+
+    if (!total) {
+      listEl.innerHTML = '<div class="list-empty">没有找到匹配的物品，试试其他关键词</div>';
+      return;
+    }
+    const shown = state.filtered.slice(0, state.listLimit);
+    const rows = shown.map((item) => {
+      const entry = state.prices.items[item.slug];
+      let priceHtml;
+      if (!entry) {
+        priceHtml = '<strong class="none">—</strong><span>无价格</span>';
+      } else if (!entry.minSell) {
+        priceHtml = '<strong class="none">暂无卖家</strong><span>在售 ' + (Number(entry.listings) || 0) + '</span>';
+      } else {
+        priceHtml = `<strong>${Number(entry.minSell)} 白金</strong><span>在售 ${Number(entry.listings) || 0}</span>`;
+      }
+      const active = item.slug === state.selectedSlug ? ' active' : '';
+      const img = item.thumb || item.icon || '';
+      return `
+        <button class="item-row${active}" data-slug="${esc(item.slug)}" type="button">
+          <img src="${esc(img)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+          <div class="item-main">
+            <div class="item-name">${esc(item.name || item.slug)}</div>
+            <div class="item-sub">${esc(item.nameEn || item.slug)}</div>
+          </div>
+          <div class="item-price">${priceHtml}</div>
+        </button>`;
+    }).join('');
+    const more = total > state.listLimit
+      ? `<button class="more-btn" id="moreBtn" type="button">显示更多（还有 ${total - state.listLimit} 个）</button>`
+      : '';
+    listEl.innerHTML = rows + more;
+  }
+
+  /* ---------------- 右侧详情 ---------------- */
+  function renderDetail() {
+    const panel = $('#detailPanel');
+    if (!state.loaded) return;
+    const slug = state.selectedSlug;
+    if (!slug || !state.itemBySlug.has(slug)) {
+      const timeline = getTimeline();
+      panel.innerHTML = `
+        <div class="empty">
+          <div class="empty-icon">◈</div>
+          <h2>搜索物品查看参考价格与历史走势</h2>
+          <p>数据来源 Warframe Market（PC / 简体中文）。支持按中文名、英文名、slug 或 tag 搜索，历史价格来自每次全量抓取的归档快照。</p>
+          <div class="stat-row">
+            <div class="stat"><b>${state.items.length}</b><span>可交易物品</span></div>
+            <div class="stat"><b>${Object.keys(state.prices.items || {}).length}</b><span>当前价格条目</span></div>
+            <div class="stat"><b>${timeline.length}</b><span>已载入历史快照</span></div>
+          </div>
+        </div>`;
+      return;
+    }
+
+    const item = state.itemBySlug.get(slug);
+    const entry = state.prices.items[slug] || null;
+    const points = buildHistory(slug);
+    const latestPoint = points.length ? points[points.length - 1] : null;
+    const prevPoint = points.length > 1 ? points[points.length - 2] : null;
+
+    const tagsHtml = (item.tags || []).length
+      ? `<div class="tags">${item.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>`
+      : '';
+
+    let deltaHtml = '<small>历史数据不足</small>';
+    if (latestPoint && prevPoint) {
+      const diff = latestPoint.minSell - prevPoint.minSell;
+      if (diff === 0) {
+        deltaHtml = '<small>较上次持平</small>';
+      } else {
+        const pct = prevPoint.minSell > 0 ? `（${diff > 0 ? '+' : ''}${((diff / prevPoint.minSell) * 100).toFixed(1)}%）` : '';
+        deltaHtml = `<small class="${diff > 0 ? 'delta-up' : 'delta-down'}">较上次 ${diff > 0 ? '+' : ''}${diff} 白金${pct}</small>`;
+      }
+    }
+
+    const latestRankHtml = latestPoint && (latestPoint.rankZero || latestPoint.rankMax) ? `
+      <div class="rank-grid">
+        ${latestPoint.rankZero ? `<div class="rank-card"><span>0 级</span><b>${latestPoint.rankZero.minSell || '暂无'}${latestPoint.rankZero.minSell ? ' 白金' : ''}</b><em>在售 ${latestPoint.rankZero.listings || 0}</em></div>` : ''}
+        ${latestPoint.rankMax ? `<div class="rank-card"><span>${latestPoint.maxRank} 级（满级）</span><b>${latestPoint.rankMax.minSell || '暂无'}${latestPoint.rankMax.minSell ? ' 白金' : ''}</b><em>在售 ${latestPoint.rankMax.listings || 0}</em></div>` : ''}
+      </div>` : '';
+
+    const hasRank = points.some((p) => p.rankZero || p.rankMax);
+    const progress = state.archiveProgress;
+    let historyNote = `共 ${points.length} 个时间点`;
+    if (progress.total && progress.done < progress.total) {
+      historyNote = `历史快照载入中 ${progress.done}/${progress.total}…`;
+    } else if (progress.truncated) {
+      historyNote = `最近 ${points.length} 个时间点（仅显示最近 ${HISTORY_LIMIT} 份快照）`;
+    } else if (!points.length) {
+      historyNote = '暂无历史快照';
+    }
+
+    const currentPriceText = !entry
+      ? '<b>未收录</b><small>当前快照中暂无该物品价格</small>'
+      : entry.minSell
+        ? `<b>${Number(entry.minSell)} 白金</b>${deltaHtml}`
+        : `<b>暂无卖家</b>${deltaHtml}`;
+
+    panel.innerHTML = `
+      <div class="item-head">
+        <img src="${esc(item.icon || item.thumb || '')}" alt="" onerror="this.style.visibility='hidden'">
+        <div class="item-head-main">
+          <h2>${esc(item.name || item.slug)}</h2>
+          <div class="item-en">${esc(item.nameEn || '')}</div>
+          <div class="item-slug">${esc(item.slug || '')}${item.maxRank ? ` · 满级 ${esc(item.maxRank)}` : ''}</div>
+          ${tagsHtml}
+        </div>
+      </div>
+
+      <div class="price-grid">
+        <div class="price-card primary">
+          <span>当前最低售价</span>
+          ${currentPriceText}
+        </div>
+        <div class="price-card">
+          <span>在售数量</span>
+          <b>${entry ? (Number(entry.listings) || 0) : '—'}</b>
+          <small>${entry && entry.updatedAt ? `该条目更新 ${fmtTime(entry.updatedAt)}` : '暂无报价记录'}</small>
+        </div>
+        <div class="price-card">
+          <span>最近抓取</span>
+          <b>${fmtTime(state.prices.fetchedAt)}</b>
+          <small>全量抓取快照时间</small>
+        </div>
+      </div>
+      ${latestRankHtml}
+
+      <div class="section-head">
+        <h3>历史价格走势</h3>
+        <div class="section-note">${esc(historyNote)}</div>
+      </div>
+      <div class="legend">
+        <div><i class="price-line"></i>最低售价（白金，左轴）</div>
+        <div><i class="listings-line"></i>在售数量（右轴）</div>
+      </div>
+      <div class="chart-wrap" id="chartWrap">
+        <div id="chartArea"></div>
+        <div class="chart-tooltip" id="chartTip"></div>
+      </div>
+      ${points.length ? `
+        <div class="history-stats">${buildHistoryStats(points)}</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>抓取时间</th>
+                <th>最低售价（白金）</th>
+                <th>在售数量</th>
+                ${hasRank ? '<th>0 级</th><th>满级</th>' : ''}
+              </tr>
+            </thead>
+            <tbody>
+              ${points.slice().reverse().map((p) => `
+                <tr class="${p.isCurrent ? 'current' : ''}">
+                  <td>${fmtTime(p.fetchedAt)}${p.isCurrent ? ' <span class="tag">当前</span>' : ''}</td>
+                  <td class="${p.minSell ? 'price-cell' : 'muted-cell'}">${p.minSell || '—'}</td>
+                  <td>${p.listings}</td>
+                  ${hasRank ? `
+                    <td>${p.rankZero && p.rankZero.minSell ? p.rankZero.minSell : '—'}${p.rankZero && p.rankZero.minSell ? ` <span class="muted-cell">/ ${p.rankZero.listings}</span>` : ''}</td>
+                    <td>${p.rankMax && p.rankMax.minSell ? p.rankMax.minSell : '—'}${p.rankMax && p.rankMax.minSell ? ` <span class="muted-cell">/ ${p.rankMax.listings}</span>` : ''}</td>` : ''}
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : ''}
+    `;
+
+    renderChart(points);
+  }
+
+  function buildHistoryStats(points) {
+    const prices = points.map((p) => p.minSell).filter((v) => v > 0);
+    if (!prices.length) return '';
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    const avg = prices.reduce((a, b) => a + b, 0) / prices.length;
+    const latest = points[points.length - 1];
+    return `
+      <span class="chip">历史最低<b>${min} 白金</b></span>
+      <span class="chip">历史最高<b>${max} 白金</b></span>
+      <span class="chip">平均售价<b>${avg.toFixed(1)} 白金</b></span>
+      <span class="chip">最新在售<b>${latest.listings}</b></span>
+      <span class="chip">采样点<b>${points.length}</b></span>`;
+  }
+
+  /* ---------------- 图表 ---------------- */
+  function renderChart(points) {
+    const areaEl = $('#chartArea');
+    const tipEl = $('#chartTip');
+    if (!areaEl) return;
+    tipEl.classList.remove('show');
+    if (!points.length) {
+      areaEl.innerHTML = '<div class="chart-empty">暂无历史价格数据</div>';
+      return;
+    }
+
+    const W = 720;
+    const H = 250;
+    const pad = { l: 54, r: 54, t: 18, b: 40 };
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+    const n = points.length;
+    const times = points.map((p) => p.fetchedAt);
+    const minT = Math.min(...times);
+    const maxT = Math.max(...times);
+    const xAt = (t) => (n === 1 || maxT === minT ? pad.l + plotW / 2 : pad.l + ((t - minT) / (maxT - minT)) * plotW);
+
+    const niceMax = (value) => {
+      const v = Math.max(4, value);
+      const exp = Math.pow(10, Math.floor(Math.log10(v)));
+      const f = v / exp;
+      const nf = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
+      return nf * exp;
+    };
+    const yMaxP = niceMax(Math.max(...points.map((p) => p.minSell)));
+    const yMaxL = niceMax(Math.max(...points.map((p) => p.listings)));
+    const yP = (v) => pad.t + plotH - (Math.max(0, v) / yMaxP) * plotH;
+    const yL = (v) => pad.t + plotH - (Math.max(0, v) / yMaxL) * plotH;
+    const baseY = pad.t + plotH;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="历史价格走势图">
+      <defs>
+        <linearGradient id="priceArea" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#e6c27a" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#e6c27a" stop-opacity="0"/>
+        </linearGradient>
+      </defs>`;
+
+    const ticks = 5;
+    for (let i = 0; i <= ticks; i += 1) {
+      const y = pad.t + (plotH * i) / ticks;
+      const vP = yMaxP * (ticks - i) / ticks;
+      const vL = yMaxL * (ticks - i) / ticks;
+      svg += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${pad.l + plotW}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>`;
+      svg += `<text x="${pad.l - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="#98a2b6" font-size="11">${Math.round(vP)}</text>`;
+      svg += `<text x="${pad.l + plotW + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" fill="#6fb8b8" font-size="11">${Math.round(vL)}</text>`;
+    }
+
+    const labelIdx = [];
+    const candidateIdx = [];
+    if (n <= 12) {
+      points.forEach((_, i) => candidateIdx.push(i));
+    } else {
+      const count = 12;
+      for (let i = 0; i < count; i += 1) {
+        const idx = Math.round((i * (n - 1)) / (count - 1));
+        if (!candidateIdx.includes(idx)) candidateIdx.push(idx);
+      }
+    }
+    const MIN_LABEL_GAP = 84;
+    for (const i of candidateIdx) {
+      const x = xAt(points[i].fetchedAt);
+      if (!labelIdx.length || x - xAt(points[labelIdx[labelIdx.length - 1]].fetchedAt) >= MIN_LABEL_GAP) {
+        labelIdx.push(i);
+      }
+    }
+    const lastIdx = n - 1;
+    if (labelIdx[labelIdx.length - 1] !== lastIdx) {
+      if (labelIdx.length > 1 && xAt(points[lastIdx].fetchedAt) - xAt(points[labelIdx[labelIdx.length - 1]].fetchedAt) < MIN_LABEL_GAP) {
+        labelIdx.pop();
+      }
+      labelIdx.push(lastIdx);
+    }
+    labelIdx.forEach((i) => {
+      const p = points[i];
+      const x = xAt(p.fetchedAt);
+      const t = fmtShort(p.fetchedAt);
+      svg += `<line x1="${x.toFixed(1)}" y1="${baseY}" x2="${x.toFixed(1)}" y2="${baseY + 4}" stroke="rgba(255,255,255,0.25)"/>`;
+      svg += `<text x="${x.toFixed(1)}" y="${baseY + 18}" text-anchor="middle" fill="#98a2b6" font-size="10.5">${t.date}</text>`;
+      svg += `<text x="${x.toFixed(1)}" y="${baseY + 31}" text-anchor="middle" fill="#667085" font-size="10">${t.time}</text>`;
+    });
+
+    if (n > 1) {
+      const priceCoords = points.map((p) => `${xAt(p.fetchedAt).toFixed(1)},${yP(p.minSell).toFixed(1)}`);
+      const areaPath = `M ${xAt(points[0].fetchedAt).toFixed(1)} ${baseY} L ${priceCoords.join(' L ')} L ${xAt(points[n - 1].fetchedAt).toFixed(1)} ${baseY} Z`;
+      svg += `<path d="${areaPath}" fill="url(#priceArea)"/>`;
+      svg += `<polyline points="${priceCoords.join(' ')}" fill="none" stroke="#e6c27a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+      const listingCoords = points.map((p) => `${xAt(p.fetchedAt).toFixed(1)},${yL(p.listings).toFixed(1)}`);
+      svg += `<polyline points="${listingCoords.join(' ')}" fill="none" stroke="#5ec8c8" stroke-width="1.6" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+    }
+
+    points.forEach((p) => {
+      const x = xAt(p.fetchedAt);
+      svg += `<circle cx="${x.toFixed(1)}" cy="${yP(p.minSell).toFixed(1)}" r="3.6" fill="#131926" stroke="#e6c27a" stroke-width="2"/>`;
+      svg += `<circle cx="${x.toFixed(1)}" cy="${yL(p.listings).toFixed(1)}" r="2.7" fill="#131926" stroke="#5ec8c8" stroke-width="1.6"/>`;
+    });
+
+    svg += `<line class="hover-line" x1="0" y1="${pad.t}" x2="0" y2="${baseY}" stroke="rgba(230,194,122,0.45)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`;
+    svg += `<rect class="plot-hit" x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" fill="transparent"/>`;
+    svg += '</svg>';
+    areaEl.innerHTML = svg;
+
+    const svgEl = areaEl.querySelector('svg');
+    const hoverLine = svgEl.querySelector('.hover-line');
+    const plotHit = svgEl.querySelector('.plot-hit');
+    const updateTip = (evt) => {
+      const rect = svgEl.getBoundingClientRect();
+      if (!rect.width) return;
+      const px = ((evt.clientX - rect.left) / rect.width) * W;
+      let nearest = 0;
+      let best = Infinity;
+      points.forEach((p, i) => {
+        const d = Math.abs(xAt(p.fetchedAt) - px);
+        if (d < best) { best = d; nearest = i; }
+      });
+      const p = points[nearest];
+      const x = xAt(p.fetchedAt);
+      hoverLine.setAttribute('x1', x.toFixed(1));
+      hoverLine.setAttribute('x2', x.toFixed(1));
+      hoverLine.setAttribute('visibility', 'visible');
+
+      let extra = '';
+      if (p.rankZero && p.rankZero.minSell) extra += `<div class="tip-row"><span>0 级</span><b>${p.rankZero.minSell} 白金</b></div>`;
+      if (p.rankMax && p.rankMax.minSell) extra += `<div class="tip-row"><span>${p.maxRank} 级</span><b>${p.rankMax.minSell} 白金</b></div>`;
+      tipEl.innerHTML = `
+        <div class="tip-time">${fmtTime(p.fetchedAt)}${p.isCurrent ? ' · 当前' : ''}</div>
+        <div class="tip-row"><span>最低售价</span><b>${p.minSell || '—'} 白金</b></div>
+        <div class="tip-row"><span>在售数量</span><b>${p.listings}</b></div>${extra}`;
+      tipEl.style.left = `${(x / W) * 100}%`;
+      tipEl.style.top = `${(yP(p.minSell) / H) * 100}%`;
+      tipEl.classList.add('show');
+    };
+    plotHit.addEventListener('pointermove', updateTip);
+    plotHit.addEventListener('pointerdown', updateTip);
+    plotHit.addEventListener('pointerleave', () => {
+      hoverLine.setAttribute('visibility', 'hidden');
+      tipEl.classList.remove('show');
+    });
+  }
+
+  /* ---------------- 事件绑定 ---------------- */
+  function bindEvents() {
+    const input = $('#searchInput');
+    const clearBtn = $('#searchClear');
+    input.addEventListener('input', () => {
+      state.query = input.value;
+      state.listLimit = LIST_PAGE_SIZE;
+      clearBtn.classList.toggle('show', Boolean(input.value));
+      renderList();
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        input.value = '';
+        state.query = '';
+        clearBtn.classList.remove('show');
+        renderList();
+      } else if (e.key === 'Enter' && state.filtered.length) {
+        location.hash = encodeURIComponent(state.filtered[0].slug);
+      }
+    });
+    clearBtn.addEventListener('click', () => {
+      input.value = '';
+      state.query = '';
+      clearBtn.classList.remove('show');
+      renderList();
+      input.focus();
+    });
+    $('#itemList').addEventListener('click', (e) => {
+      const moreBtn = e.target.closest('#moreBtn');
+      if (moreBtn) {
+        state.listLimit += LIST_PAGE_SIZE;
+        renderList();
+        return;
+      }
+      const row = e.target.closest('.item-row');
+      if (!row) return;
+      const slug = row.getAttribute('data-slug');
+      if (slug) location.hash = encodeURIComponent(slug);
+    });
+    window.addEventListener('hashchange', () => {
+      const slug = decodeURIComponent(location.hash.slice(1));
+      state.selectedSlug = state.itemBySlug.has(slug) ? slug : null;
+      renderList();
+      renderDetail();
+    });
+  }
+
+  bindEvents();
+  init();
+})();
+</script>
+</body>
+</html>

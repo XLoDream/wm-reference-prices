@@ -30,6 +30,34 @@ jobs:
       - name: Fetch all Warframe Market items and prices (2.9 req/s)
         run: node fetch-prices.js --resume --max-age-hours 3 --rate 2.9 --workers 2
 
+      - name: Update archive index
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const dir = 'archive';
+          const files = fs.existsSync(dir)
+            ? fs.readdirSync(dir)
+                .filter((name) => /^prices-.*\.json$/.test(name))
+                .map((file) => {
+                  try {
+                    const data = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+                    return { file, fetchedAt: Number(data.fetchedAt) || 0 };
+                  } catch {
+                    return null;
+                  }
+                })
+                .filter(Boolean)
+                .sort((a, b) => a.fetchedAt - b.fetchedAt)
+            : [];
+          fs.writeFileSync(
+            path.join(dir, 'index.json'),
+            `${JSON.stringify({ updatedAt: Date.now(), files }, null, 2)}\n`,
+            'utf8'
+          );
+          console.log(`archive/index.json: ${files.length} 个快照`);
+          NODE
+
       - name: Commit and push updated JSON
         run: |
           git config user.name "github-actions[bot]"
