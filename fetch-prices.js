@@ -176,22 +176,18 @@ async function fetchItems() {
 
 function summarizeSellList(list) {
   const sell = (Array.isArray(list) ? list : [])
-    .filter((o) => o?.type === 'sell' && o.visible !== false && Number(o.platinum) > 0);
-  const online = sell.filter((o) => o.user?.status !== 'offline');
-  const pool = online.length ? online : sell;
-  const prices = pool.map((o) => Number(o.platinum)).filter((n) => Number.isFinite(n) && n > 0);
-  return { minSell: prices.length ? Math.min(...prices) : 0, listings: pool.length };
+    .filter((o) => o?.type === 'sell' && o.visible !== false && Number(o.platinum) > 0 && o.user?.status === 'ingame');
+  const prices = sell.map((o) => Number(o.platinum)).filter((n) => Number.isFinite(n) && n > 0);
+  return { minSell: prices.length ? Math.min(...prices) : 0, listings: sell.length };
 }
 
 function summarizeRankedOrders(orders, maxRank) {
   const sell = (Array.isArray(orders) ? orders : [])
-    .filter((o) => o?.type === 'sell' && o.visible !== false && Number(o.platinum) > 0);
+    .filter((o) => o?.type === 'sell' && o.visible !== false && Number(o.platinum) > 0 && o.user?.status === 'ingame');
   const summarizeRank = (rank) => {
     const list = sell.filter((o) => (Number(o.rank) || 0) === rank);
-    const online = list.filter((o) => o.user?.status !== 'offline');
-    const pool = online.length ? online : list;
-    const prices = pool.map((o) => Number(o.platinum)).filter((n) => Number.isFinite(n) && n > 0);
-    return { minSell: prices.length ? Math.min(...prices) : 0, listings: pool.length };
+    const prices = list.map((o) => Number(o.platinum)).filter((n) => Number.isFinite(n) && n > 0);
+    return { minSell: prices.length ? Math.min(...prices) : 0, listings: list.length };
   };
   const zero = summarizeRank(0);
   const max = summarizeRank(maxRank);

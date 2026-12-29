@@ -25,8 +25,6 @@ const TARGET_ITEMS = [
   { slug: 'zaw_riven_mod_veiled', name: 'Zaw 裂罅 Mod （尚未揭开）', nameEn: 'Zaw Riven Mod (Veiled)' },
 ];
 
-const STATUS_ORDER = { ingame: 0, online: 1, offline: 2 };
-
 let lastRequestAt = 0;
 
 function delay(ms) {
@@ -89,7 +87,7 @@ function assetUrl(value) {
 
 function pickTopSellers(orders) {
   const sellOrders = (Array.isArray(orders) ? orders : []).filter(
-    (o) => o?.type === 'sell' && o.visible !== false && Number(o.platinum) > 0 && o.user
+    (o) => o?.type === 'sell' && o.visible !== false && Number(o.platinum) > 0 && o.user && o.user.status === 'ingame'
   );
 
   // 同一卖家可能有多条订单，只保留其最低价的一条
@@ -105,8 +103,6 @@ function pickTopSellers(orders) {
   const sorted = [...bestByUser.values()].sort((a, b) => {
     const priceDiff = Number(a.platinum) - Number(b.platinum);
     if (priceDiff !== 0) return priceDiff;
-    const statusDiff = (STATUS_ORDER[a.user.status] ?? 3) - (STATUS_ORDER[b.user.status] ?? 3);
-    if (statusDiff !== 0) return statusDiff;
     return (Number(b.user.reputation) || 0) - (Number(a.user.reputation) || 0);
   });
 
