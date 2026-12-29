@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 抓取 Warframe Market 全物品列表与全物品参考价格
-// 速率限制：最多 2 次请求/秒（串行 + 最小间隔 520ms）
+// 速率限制：默认 2 次请求/秒（串行 + 最小间隔 500ms）
 // 输出格式与 XuanLuoWFTools 的本地缓存保持一致：
 //   items.json  -> { fetchedAt, items: [compactItem, ...] }
 //   prices.json -> { fetchedAt, items: { [slug]: { minSell, listings, [maxRank, rankPrices], updatedAt } } }
@@ -14,10 +14,10 @@ const LANGUAGE = 'zh-hans';
 const PLATFORM = 'pc';
 const USER_AGENT = 'VoidBazaar/1.0.0';
 
-// Warframe Market 官方限制 3 次/秒；默认按 2.9 次/秒限速（约 345ms 间隔），
+// Warframe Market 官方限制 3 次/秒；默认按 2 次/秒限速（500ms 间隔），
 // 遇到 429 会自动增大间隔并退避重试
 const API_MAX_RATE = 3;
-const DEFAULT_RATE = 2.9;
+const DEFAULT_RATE = 2;
 const DEFAULT_WORKERS = 2;
 
 const ROOT_DIR = __dirname;

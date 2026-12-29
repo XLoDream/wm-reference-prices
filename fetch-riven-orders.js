@@ -12,7 +12,7 @@ const LANGUAGE = 'zh-hans';
 const PLATFORM = 'pc';
 const OUTPUT_FILE = 'riven-orders.json';
 const TOP_SELLERS = 10;
-const REQUEST_INTERVAL = 400;
+const REQUEST_INTERVAL = 1000; // 1 秒 1 次请求
 
 const TARGET_ITEMS = [
   { slug: 'rifle_riven_mod_veiled', name: '步枪裂罅 Mod （尚未揭开）', nameEn: 'Rifle Riven Mod (Veiled)' },

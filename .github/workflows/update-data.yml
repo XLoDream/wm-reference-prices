@@ -27,8 +27,8 @@ jobs:
         with:
           node-version: 22
 
-      - name: Fetch all Warframe Market items and prices (2.9 req/s)
-        run: node fetch-prices.js --resume --max-age-hours 3 --rate 2.9 --workers 2
+      - name: Fetch all Warframe Market items and prices (2 req/s)
+        run: node fetch-prices.js --resume --max-age-hours 3 --rate 2 --workers 2
 
       - name: Update archive index
         run: |
