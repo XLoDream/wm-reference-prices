@@ -1,5 +1,5 @@
 {
-  "fetchedAt": 1798528685191,
+  "fetchedAt": 1798528742126,
   "tool": "Rivenwm",
   "source": "https://api.warframe.market/v2",
   "platform": "pc",
@@ -9,8 +9,8 @@
       "slug": "rifle_riven_mod_veiled",
       "name": "步枪裂罅 Mod （尚未揭开）",
       "nameEn": "Rifle Riven Mod (Veiled)",
-      "sellOrderCount": 733,
-      "sellerCount": 726,
+      "sellOrderCount": 732,
+      "sellerCount": 725,
       "lowestPrice": 5,
       "sellers": [
         {
@@ -1389,12 +1389,34 @@
       "slug": "kitgun_riven_mod_veiled",
       "name": "组合枪裂罅 Mod （尚未揭开）",
       "nameEn": "Kitgun Riven Mod (Veiled)",
-      "sellOrderCount": 404,
-      "sellerCount": 398,
+      "sellOrderCount": 405,
+      "sellerCount": 399,
       "lowestPrice": 1,
       "sellers": [
         {
           "rank": 1,
+          "platinum": 1,
+          "quantity": 3,
+          "perTrade": 1,
+          "subtype": "unrevealed",
+          "orderId": "6b06ad3e9703a8846cf759fd",
+          "createdAt": "2026-11-25T09:41:18Z",
+          "updatedAt": "2026-12-29T07:18:19Z",
+          "user": {
+            "id": "640fd54f4f7e5200c0a1f2b3",
+            "ingameName": "j.Tiza",
+            "slug": "j-tiza",
+            "status": "ingame",
+            "reputation": 54,
+            "platform": "pc",
+            "crossplay": true,
+            "locale": "en",
+            "lastSeen": "2026-12-29T06:29:10Z",
+            "avatar": "https://warframe.market/static/assets/user/avatar/640fd54f4f7e5200c0a1f2b3.png?341d366d8f79f97da8188c595baad084"
+          }
+        },
+        {
+          "rank": 2,
           "platinum": 1,
           "quantity": 5,
           "perTrade": 1,
@@ -1416,7 +1438,7 @@
           }
         },
         {
-          "rank": 2,
+          "rank": 3,
           "platinum": 1,
           "quantity": 4,
           "perTrade": 1,
@@ -1438,7 +1460,7 @@
           }
         },
         {
-          "rank": 3,
+          "rank": 4,
           "platinum": 1,
           "quantity": 10,
           "perTrade": 1,
@@ -1460,7 +1482,7 @@
           }
         },
         {
-          "rank": 4,
+          "rank": 5,
           "platinum": 1,
           "quantity": 1,
           "perTrade": 1,
@@ -1482,7 +1504,7 @@
           }
         },
         {
-          "rank": 5,
+          "rank": 6,
           "platinum": 1,
           "quantity": 1,
           "perTrade": 1,
@@ -1504,7 +1526,7 @@
           }
         },
         {
-          "rank": 6,
+          "rank": 7,
           "platinum": 1,
           "quantity": 2,
           "perTrade": 1,
@@ -1526,7 +1548,7 @@
           }
         },
         {
-          "rank": 7,
+          "rank": 8,
           "platinum": 1,
           "quantity": 3,
           "perTrade": 1,
@@ -1548,7 +1570,7 @@
           }
         },
         {
-          "rank": 8,
+          "rank": 9,
           "platinum": 1,
           "quantity": 1,
           "perTrade": 1,
@@ -1565,12 +1587,12 @@
             "platform": "pc",
             "crossplay": true,
             "locale": "en",
-            "lastSeen": "2026-12-29T05:55:03Z",
+            "lastSeen": "2026-12-29T06:52:43Z",
             "avatar": "https://warframe.market/static/assets/user/avatar/5e9dce370b47d5008257bd9b.png?16ee8dea64afa458dc2faadab95715d9"
           }
         },
         {
-          "rank": 9,
+          "rank": 10,
           "platinum": 1,
           "quantity": 1,
           "perTrade": 1,
@@ -1590,28 +1612,6 @@
             "lastSeen": "2026-12-29T03:36:49Z",
             "avatar": "https://warframe.market/static/assets/user/avatar/66a8e831dba7eb0007d516bd.63bc5fce.webp"
           }
-        },
-        {
-          "rank": 10,
-          "platinum": 1,
-          "quantity": 1,
-          "perTrade": 1,
-          "subtype": "unrevealed",
-          "orderId": "6b32e20090780835bc1b5ddf",
-          "createdAt": "2026-12-28T22:26:08Z",
-          "updatedAt": "2026-12-28T22:26:08Z",
-          "user": {
-            "id": "6a2ae7f076f64c001babcc80",
-            "ingameName": "Colichinelle",
-            "slug": "colichinelle",
-            "status": "offline",
-            "reputation": 13,
-            "platform": "pc",
-            "crossplay": true,
-            "locale": "en",
-            "lastSeen": "2026-12-28T23:45:52Z",
-            "avatar": "https://warframe.market/static/assets/user/avatar/6a2ae7f076f64c001babcc80.5c9478e2.webp"
-          }
         }
       ]
     },
@@ -1619,8 +1619,8 @@
       "slug": "zaw_riven_mod_veiled",
       "name": "Zaw 裂罅 Mod （尚未揭开）",
       "nameEn": "Zaw Riven Mod (Veiled)",
-      "sellOrderCount": 343,
-      "sellerCount": 334,
+      "sellOrderCount": 342,
+      "sellerCount": 333,
       "lowestPrice": 1,
       "sellers": [
         {
