@@ -3,7 +3,7 @@ name: Update Rivenwm orders
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '*/5 * * * *'
   push:
     branches: [main]
     paths:
@@ -17,29 +17,42 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
+      - name: Random gate
+        id: gate
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "非定时触发，立即执行"
+            exit 0
+          fi
+          # 每 5 分钟窗口随机决定是否抓取：执行则间隔 5 分钟，跳过则间隔 10 分钟
+          if [ $((RANDOM % 2)) -eq 0 ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "本次执行抓取"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "本次跳过，等待下一个 5 分钟窗口"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
 
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.run == 'true'
         with:
           node-version: 22
 
-      - name: Random delay
-        if: github.event_name == 'schedule'
-        shell: bash
-        run: |
-          seed=$((RANDOM * 32768 + RANDOM))
-          delay_sec=$((seed % 3360))
-          printf '随机延迟 %d 分 %02d 秒后开始抓取\n' $((delay_sec / 60)) $((delay_sec % 60))
-          sleep "$delay_sec"
-
       - name: Fetch veiled riven orders as Rivenwm
+        if: steps.gate.outputs.run == 'true'
         run: node fetch-riven-orders.js
 
       - name: Commit and push updated JSON
+        if: steps.gate.outputs.run == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
