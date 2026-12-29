@@ -1,5 +1,5 @@
 {
-  "fetchedAt": 1798528639558,
+  "fetchedAt": 1798528685191,
   "tool": "Rivenwm",
   "source": "https://api.warframe.market/v2",
   "platform": "pc",
@@ -239,8 +239,8 @@
       "slug": "melee_riven_mod_veiled",
       "name": "近战裂罅 Mod （尚未揭开）",
       "nameEn": "Melee Riven Mod (Veiled)",
-      "sellOrderCount": 988,
-      "sellerCount": 971,
+      "sellOrderCount": 987,
+      "sellerCount": 970,
       "lowestPrice": 5,
       "sellers": [
         {
