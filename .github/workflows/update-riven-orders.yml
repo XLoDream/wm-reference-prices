@@ -17,7 +17,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 90
     permissions:
       contents: write
     steps:
@@ -26,6 +26,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Random delay
+        if: github.event_name == 'schedule'
+        shell: bash
+        run: |
+          seed=$((RANDOM * 32768 + RANDOM))
+          delay_sec=$((seed % 3360))
+          printf '随机延迟 %d 分 %02d 秒后开始抓取\n' $((delay_sec / 60)) $((delay_sec % 60))
+          sleep "$delay_sec"
 
       - name: Fetch veiled riven orders as Rivenwm
         run: node fetch-riven-orders.js
