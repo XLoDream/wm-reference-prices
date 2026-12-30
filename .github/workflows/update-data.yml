@@ -65,7 +65,24 @@ jobs:
           git add items.json prices.json archive
           if git diff --cached --quiet; then
             echo "No changes"
-          else
-            git commit -m "chore: update WM reference data $(date -u +%Y-%m-%d)"
-            git push
+            exit 0
           fi
+          git commit -m "chore: update WM reference data $(date -u +%Y-%m-%d)"
+          # 远程可能被 riven 工作流先提交过，合并后重试推送
+          for i in 1 2 3; do
+            git fetch origin main
+            if git merge --no-edit origin/main; then
+              if git push; then
+                echo "推送成功"
+                exit 0
+              fi
+            fi
+            # 冲突时保留本地版本（本工作流不改 riven-orders.json，冲突只可能来自它）
+            git diff --name-only --diff-filter=U | xargs -r git checkout --ours
+            git add -A
+            git commit -m "chore: merge remote updates before push (attempt $i)" || true
+            echo "推送被拒，第 $i 次重试..."
+            sleep 10
+          done
+          echo "重试后仍推送失败"
+          exit 1
