@@ -100,6 +100,7 @@ async function init() {
 function addFiles(fileList) {
   const files = [...fileList].filter((f) => f.type.startsWith('image/'));
   if (!files.length) return;
+  let firstNewId = null;
   for (const f of files) {
     const item = {
       id: ++state.seq,
@@ -115,8 +116,10 @@ function addFiles(fileList) {
       priceLoading: false,
     };
     state.items.push(item);
-    if (!state.activeId) state.activeId = item.id;
+    if (firstNewId === null) firstNewId = item.id;
   }
+  // 新增图片时自动切换到新图片
+  if (firstNewId !== null) state.activeId = firstNewId;
   renderFileList();
   renderActive();
   processQueue();
