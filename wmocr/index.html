@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WM OCR · 截图查价（纯前端）</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">WM</div>
+  <div class="title-block">
+    <h1>WM OCR 截图查价</h1>
+    <p>纯前端实现 · 浏览器内 PP-OCRv6 识别 · WM 参考价快照查价</p>
+  </div>
+  <div class="badges">
+    <span class="badge" id="badgeModel"><span class="dot"></span>模型加载中…</span>
+    <span class="badge gray" id="badgeEngine">浏览器 WASM 推理</span>
+  </div>
+</header>
+
+<main>
+  <section class="card left">
+    <div class="card-head">图片列表 <span class="count" id="fileCount">0</span></div>
+    <div class="left-body">
+      <div class="dropzone" id="dropzone" tabindex="0">
+        <div class="dz-icon">⌖</div>
+        <div class="dz-title">点击选择图片 / 拖拽到此处</div>
+        <div class="dz-sub">或直接按 <kbd>Ctrl</kbd> + <kbd>V</kbd> 粘贴截图 · 支持批量</div>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" multiple hidden>
+      <div class="file-list" id="fileList"></div>
+    </div>
+    <div class="settings">
+      <label for="proxyInput">价格快照地址（可选）</label>
+      <div class="row">
+        <input id="proxyInput" type="text" placeholder="留空=自动（jsDelivr → GitHub Raw）">
+        <button class="btn" id="proxySave">保存</button>
+      </div>
+      <div class="hint">默认使用 XLoDream/wm-reference-prices 的 <code>prices.json</code> 参考价快照（定期更新，无需后端或代理）。</div>
+    </div>
+  </section>
+
+  <section class="card right">
+    <div class="result-toolbar">
+      <span class="stat">识别耗时 <b id="statTime">—</b></span>
+      <span class="stat">文本行 <b id="statLines">—</b></span>
+      <span class="stat">匹配物品 <b id="statMatch">—</b></span>
+      <span class="toolbar-spacer"></span>
+      <button class="btn primary" id="btnRefresh" disabled>刷新价格</button>
+      <button class="btn" id="btnCopyText" disabled>复制文本</button>
+      <button class="btn" id="btnCopyPrice" disabled>复制价格</button>
+      <button class="btn" id="btnClear">清空</button>
+    </div>
+    <div class="result-body">
+      <div class="empty-tip" id="emptyTip">
+        <div class="big">🖼</div>
+        <div>上传或粘贴游戏截图，自动识别文字并查询 warframe.market 价格</div>
+        <div style="font-size:12px">首次使用需加载约 31MB OCR 模型（本地文件）</div>
+      </div>
+      <div id="content" style="display:none; flex-direction:column; gap:14px;">
+        <div class="preview-box"><img id="previewImg" alt=""></div>
+
+        <div class="panel">
+          <div class="panel-head">OCR 识别文本 <span class="sub" id="ocrMeta"></span></div>
+          <div class="panel-body"><div class="ocr-text" id="ocrText"></div></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">WM 价格 <span class="sub" id="priceSub"></span></div>
+          <div class="panel-body" id="priceBody"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="vendor/ort/ort.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
