@@ -1,5 +1,5 @@
 {
-  "updatedAt": 1798734568635,
+  "updatedAt": 1798767692730,
   "files": [
     {
       "file": "prices-20261226-021424.json",
@@ -52,6 +52,10 @@
     {
       "file": "prices-20261231-055544.json",
       "fetchedAt": 1798696544092
+    },
+    {
+      "file": "prices-20261231-162928.json",
+      "fetchedAt": 1798734568527
     }
   ]
 }
